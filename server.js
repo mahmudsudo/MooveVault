@@ -2,6 +2,7 @@ import http from 'node:http';
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { quoteSend } from './moove.js';
 import { evaluatePayment } from './policy.js';
 const policy = { assets: ['USDC'], recipients: ['@vendor'], maxAmount: 25 };
 const token = process.env.OWNER_TOKEN;
@@ -26,6 +27,15 @@ http.createServer(async (req,res) => {
  const result=evaluatePayment(input,policy);
  const record={id:randomUUID(),amount:input.amount,asset:input.asset,recipient:input.recipient,...result,status:result.allowed?'pending_approval':'rejected',mode:'demo',audit:[]};
  audit(record,'submitted'); const records=load();records.push(record);save(records);return json(201,record);
+ }
+ const qm=req.url?.match(/^\/api\/requests\/([a-f0-9-]+)\/quote$/);
+ if(req.method==='POST' && qm){
+ if(!auth(req,token))return json(401,{error:'Owner authentication required'});
+ const records=load(), record=records.find(r=>r.id===qm[1]);
+ if(!record)return json(404,{error:'Not found'});
+ if(record.status!=='approved_demo')return json(409,{error:'Approval required'});
+ try { const quote=await quoteSend(record); audit(record,'unsigned_quote_requested');save(records);return json(200,{quote,notice:'Unsigned quote only; no funds moved'}); }
+ catch(e){return json(502,{error:e.message});}
  }
  const match=req.url?.match(/^\/api\/requests\/([a-f0-9-]+)\/(approve|reject)$/);
  if(req.method==='POST' && match) {
