@@ -6,4 +6,4 @@ const env={MOOVE_API_KEY:'test',MOOVE_FROM_ADDRESS:'source',MOOVE_FROM_CHAIN_ID:
 test('requires approval',async()=>assert.rejects(()=>quoteSend({...record,status:'pending_approval'},env)));
 test('requires configured recipient',async()=>assert.rejects(()=>quoteSend({...record,recipient:'@other'},env)));
 test('quotes unsigned send',async()=>{let called=false;const result=await quoteSend(record,env,async(url,opts)=>{called=true;assert.equal(url,'https://api.moove.xyz/v1/quote/send');assert.equal(JSON.parse(opts.body).fromAmount,'10');return {ok:true,json:async()=>({steps:[]})}});assert.equal(called,true);assert.deepEqual(result,{steps:[]});});
-test('propagates provider failure',async()=>assert.rejects(()=>quoteSend(record,env,async()=>({ok:false,status:403}))));
+test('propagates provider failure',async()=>assert.rejects(()=>quoteSend(record,env,async()=>({ok:false,status:403})));
