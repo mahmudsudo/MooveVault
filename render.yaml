@@ -2,8 +2,8 @@ services:
   - type: web
     name: moovevault
     runtime: node
-    plan: starter
-    buildCommand: npm test
+    plan: free
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
     envVars:
@@ -11,11 +11,3 @@ services:
         generateValue: true
       - key: AGENT_TOKEN
         generateValue: true
-      - key: DATA_FILE
-        value: /var/data/requests.json
-      - key: MOOVE_API_KEY
-        sync: false
-    disk:
-      name: moovevault-data
-      mountPath: /var/data
-      sizeGB: 1
