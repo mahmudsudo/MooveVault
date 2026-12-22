@@ -5,24 +5,30 @@ Policy-controlled payment requests for AI agents, built for the Moove Developer 
 ## What works
 - Agent submits a request; policy limits asset, recipient and amount.
 - Owner authenticates, reviews, approves or rejects.
-- Requests and audit events persist on disk.
-- Approved requests can request an unsigned Moove send quote using server-side credentials.
+- Requests and audit events are stored in a local JSON file.
+- The optional Moove quote adapter is present, but is not needed to run the free demo.
 
-**No funds are moved by this app.** A quote is not settlement. Signing and broadcasting require an external wallet and are not implemented. The app does not claim a transaction is settled. See [Moove quote documentation](https://skmtc.dev/moove/apis/moove-payments-api/docs/v1/quote/send/post).
+**Demo mode only: no funds are moved.** A quote is not settlement. Signing and broadcasting require an external wallet and are not implemented. Do not use this prototype for custody or production payments.
 
 ## Run locally
 Node 20+:
 ```sh
+npm install
 npm test
 OWNER_TOKEN="$(openssl rand -hex 32)" AGENT_TOKEN="$(openssl rand -hex 32)" npm start
 ```
-For interactive use, set and retain your own distinct random tokens in the environment. Open http://localhost:10000. Enter the agent token to submit, and owner token to review. Never commit tokens. Use HTTPS outside localhost.
+Open http://localhost:10000. Enter the agent token to submit, and owner token to review. Keep tokens private and use HTTPS outside localhost.
 
-## Render
-Use the included render.yaml Blueprint. It provisions a persistent disk (paid service may be required) and generates separate tokens. Set environment variables in the dashboard. A single instance is required: the JSON store is not a distributed database. Do not deploy this prototype for production custody.
+## Deploy on Render free
+1. In Render, choose **New → Blueprint** and connect this repository.
+2. Render reads `render.yaml` and creates the free web service.
+3. After the first deploy, open the service's **Environment** tab and copy the generated `OWNER_TOKEN` and `AGENT_TOKEN` values into a password manager.
+4. Open the public service URL and use the dashboard.
 
-## Optional Moove quotes
-Set MOOVE_API_KEY (with send:quote scope), MOOVE_FROM_ADDRESS (a signature-connected wallet), MOOVE_FROM_CHAIN_ID, MOOVE_TO_CHAIN_ID, MOOVE_FROM_TOKEN, MOOVE_TO_TOKEN, and MOOVE_RECIPIENT. The recipient must be @vendor to match the demo policy, or update policy.js to your intended recipient before deployment. Configure the actual USDC token addresses and matching chains; do not assume a symbol uniquely identifies a token. Quotes are unsigned and returned only to the authenticated owner. No signing keys are accepted.
+**Free-tier limitation:** the free web service has an ephemeral filesystem and may sleep when idle. Request history can disappear after a restart, redeploy, or instance replacement. This is acceptable for the temporary demo, but not for real payment records. Persistent storage requires moving to a paid service or an external database. Do not enter real payment credentials or secrets into the dashboard.
 
-## Remaining production work
-Real wallet signing and transaction validation, broadcast and settlement reconciliation, stronger identity and authorization, rate limiting, database concurrency, monitoring and security review. Live Moove credentials and a connected wallet are required to verify the integration end to end.
+## Optional Moove quote adapter
+The demo runs without a Moove API key. The quote endpoint only activates when the required server-side environment variables are configured. Do not add the API key until we have verified the exact official Moove endpoint, request schema, recipient format, and required scopes. Never put the key in frontend code or commit it to GitHub.
+
+## Production work still required
+Verify the official Moove API integration; implement wallet signing, transaction broadcast and settlement reconciliation; replace local JSON storage with a database; add rate limiting and stronger authorization; and complete security review.
